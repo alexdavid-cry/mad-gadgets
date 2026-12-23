@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MAD Gadgets: unwrap your resources</title>
+<meta name="description" content="Paste the link to a MAD Gadgets post and unwrap the resources that go with it.">
+<meta property="og:title" content="A gift from MAD Gadgets">
+<meta property="og:description" content="Paste the link to the post you saw and unwrap the resources inside.">
+<meta name="theme-color" content="#a9152b">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='10' width='26' height='20' rx='2' fill='%23a9152b'/%3E%3Crect x='13' y='10' width='6' height='20' fill='%230d4d36'/%3E%3Cpath d='M16 10C8 10 5 2 10 2s6 8 6 8 1-8 6-8 2 8-6 8z' fill='%230d4d36'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;600;700&family=Shrikhand&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #a9152b;
+    --ribbon: #0d4d36;
+    --ribbon-light: #17694b;
+    --gold: #f0c35a;
+    --card: #fbfaf6;
+    --ink: #14352a;
+    --muted: #4c6359;
+    --rule: #c9d3cb;
+    --error: #9b1127;
+  }
+
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0 16px 28px;
+    overflow-x: hidden;
+    color: var(--ink);
+    font: 400 1.0625rem/1.5 "Hanken Grotesk", system-ui, sans-serif;
+    background-color: var(--paper);
+    /* Wrapping paper: trees, snowflakes, stars, bulbs and gadgets */
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240' fill='none' stroke='%23d3505f' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M40 18 26 38h8L22 56h36L46 38h8zM40 56v9'/%3E%3Cg transform='translate(120 40)'%3E%3Cpath d='M0-20v40M-17-10l34 20M-17 10l34-20M-5-17l5 5 5-5M-5 17l5-5 5 5'/%3E%3C/g%3E%3Cg transform='translate(200 42) rotate(-12)'%3E%3Cpath d='M-15-12h30c9 0 14 26 7 26-5 0-7-8-11-8h-22c-4 0-6 8-11 8-7 0-2-26 7-26zM-12-5v8M-16-1h8'/%3E%3Ccircle cx='11' cy='-3' r='1.5'/%3E%3Ccircle cx='16' cy='1' r='1.5'/%3E%3C/g%3E%3Cg transform='translate(40 128) rotate(10)'%3E%3Cpath d='M-18 8V0a18 18 0 0 1 36 0v8'/%3E%3Crect x='-22' y='4' width='9' height='16' rx='4'/%3E%3Crect x='13' y='4' width='9' height='16' rx='4'/%3E%3C/g%3E%3Cpath d='m120 100 5.500 12.500 13.500 1.300-10.200 9 3 13.200-11.800-7-11.800 7 3-13.200-10.200-9 13.500-1.300z' stroke='%23f0c35a'/%3E%3Cg transform='translate(200 122) rotate(18)'%3E%3Cpath d='M-5-16H5v7H-5zM-5-9c-14 8-6 28 5 28S19-1 5-9'/%3E%3C/g%3E%3Cg transform='translate(40 206)'%3E%3Cpath d='M0-20v40M-17-10l34 20M-17 10l34-20M-5-17l5 5 5-5M-5 17l5-5 5 5'/%3E%3C/g%3E%3Cg transform='translate(120 202) rotate(-8)'%3E%3Crect x='-11' y='-20' width='22' height='40' rx='4'/%3E%3Cpath d='M-3 14h6'/%3E%3C/g%3E%3Cpath d='M200 178l-14 20h8l-12 18h36l-12-18h8zM200 216v9'/%3E%3C/svg%3E");
+    background-position: center top;
+  }
+
+  /* The ribbon that runs down the present */
+  .ribbon {
+    position: fixed;
+    inset: 0 auto 0 50%;
+    width: 76px;
+    margin-left: -38px;
+    background: linear-gradient(90deg,
+      var(--gold) 0 3px, var(--ribbon) 3px 9px,
+      var(--ribbon-light) 38px, var(--ribbon) 67px 73px, var(--gold) 73px);
+    transition: transform .9s cubic-bezier(.6, 0, .3, 1) .25s;
+  }
+
+  #sky {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 3;
+  }
+
+  .bow {
+    position: relative;
+    z-index: 2;
+    display: block;
+    width: 250px;
+    height: auto;
+    margin: 20px 0 -34px;
+    transition: transform .55s cubic-bezier(.5, -.3, .7, 1), opacity .3s .25s;
+    filter: drop-shadow(0 5px 5px rgb(50 0 8 / .35));
+  }
+
+  .is-open .bow { transform: translateY(-40px) scale(.5, .2); opacity: 0; }
+  .is-open .ribbon { transform: translateY(-101%); }
+
+  /* The gift tag */
+  .tag-shadow {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 460px;
+    filter: drop-shadow(0 14px 18px rgb(50 0 8 / .42));
+  }
+
+  .tag {
+    padding: 82px 28px 30px;
+    background: var(--card);
+    clip-path: polygon(64px 0, calc(100% - 64px) 0, 100% 64px, 100% 100%, 0 100%, 0 64px);
+    -webkit-mask: radial-gradient(circle at 50% 40px, transparent 11px, #000 11.500px);
+    mask: radial-gradient(circle at 50% 40px, transparent 11px, #000 11.500px);
+  }
+
+  .eyelet {
+    position: absolute;
+    top: 25px;
+    left: 50%;
+    width: 30px;
+    height: 30px;
+    margin-left: -15px;
+    border: 4px solid var(--gold);
+    border-radius: 50%;
+  }
+
+  .from {
+    margin: 0;
+    color: var(--muted);
+    font-weight: 600;
+    text-align: center;
+  }
+
+  h1 {
+    margin: 0 0 14px;
+    color: var(--paper);
+    font: 400 clamp(2.4rem, 12.500vw, 3.5rem)/1.1 "Shrikhand", Georgia, serif;
+    text-align: center;
+  }
+
+  .intro {
+    max-width: 34ch;
+    margin: 0 auto 24px;
+    text-align: center;
+    text-wrap: balance;
+  }
+
+  label { display: block; margin-bottom: 6px; font-weight: 700; }
+
+  input {
+    width: 100%;
+    height: 54px;
+    padding: 0 14px;
+    border: 2px solid var(--muted);
+    border-radius: 6px;
+    background: #fff;
+    color: var(--ink);
+    font: inherit;
+  }
+  input::placeholder { color: #66766e; opacity: 1; }
+  input[aria-invalid="true"] { border-color: var(--error); }
+
+  button {
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .unlock {
+    width: 100%;
+    min-height: 56px;
+    margin-top: 12px;
+    border: 0;
+    border-radius: 6px;
+    background: var(--ribbon);
+    color: #fff;
+    font-size: 1.1875rem;
+    transition: background-color .15s;
+  }
+  .unlock:hover { background: var(--ribbon-light); }
+  .unlock:active { transform: translateY(1px); }
+  .unlock:disabled { background: var(--muted); cursor: progress; }
+
+  :focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; box-shadow: 0 0 0 2px var(--ink); }
+  h2:focus { outline: 0; box-shadow: none; }
+
+  .message {
+    margin: 12px 0 0;
+    padding: 12px 14px;
+    border-radius: 6px;
+    background: #fbe6e4;
+    color: var(--error);
+    font-weight: 600;
+  }
+
+  details { margin-top: 18px; color: var(--muted); }
+  summary { padding: 6px 0; cursor: pointer; font-weight: 600; }
+  details p { margin: 4px 0 0; }
+
+  /* The unwrapped presents */
+  h2 { margin: 0 0 4px; font-size: 1.375rem; line-height: 1.25; }
+  .count { margin: 0 0 16px; color: var(--muted); }
+  .gifts { margin: 0; padding: 0; list-style: none; }
+  .gifts li { border-top: 2px dashed var(--rule); }
+  .gifts li:last-child { border-bottom: 2px dashed var(--rule); }
+
+  .gifts a {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-height: 76px;
+    padding: 12px 2px;
+    color: inherit;
+    text-decoration: none;
+  }
+  .gifts svg { flex: none; width: 44px; height: 48px; overflow: visible; }
+  .gifts .lid { transform-origin: 40px 20px; transition: transform .25s cubic-bezier(.3, 1.600, .6, 1); }
+  .gifts a:hover .lid, .gifts a:focus-visible .lid { transform: translateY(-4px) rotate(12deg); }
+  .gifts li:nth-child(3n+1) { --box: #a9152b; --tie: #f0c35a; }
+  .gifts li:nth-child(3n+2) { --box: #0d4d36; --tie: #f0c35a; }
+  .gifts li:nth-child(3n)   { --box: #e0ac38; --tie: #a9152b; }
+
+  .gift-text { flex: 1; min-width: 0; }
+  .gift-title { display: block; font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
+  .gift-site { display: block; overflow: hidden; color: var(--muted); font-size: .9375rem; text-overflow: ellipsis; white-space: nowrap; }
+  .gift-open { color: var(--ribbon); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+
+  .again {
+    width: 100%;
+    min-height: 50px;
+    margin-top: 20px;
+    border: 2px solid var(--ribbon);
+    border-radius: 6px;
+    background: transparent;
+    color: var(--ribbon);
+  }
+  .again:hover { background: #e6efe9; }
+
+  footer {
+    position: relative;
+    z-index: 1;
+    /* A second ribbon, wrapped across the present */
+    width: 100vw;
+    margin-top: 30px;
+    padding: 14px 16px;
+    background: var(--ribbon);
+    border-block: 3px solid var(--gold);
+    color: #fff;
+    font-size: 1rem;
+    font-weight: 600;
+    text-align: center;
+    text-wrap: balance;
+  }
+
+  @media (max-width: 380px) {
+    .tag { padding-inline: 20px; }
+    .bow { width: 210px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; }
+  }
+</style>
+</head>
+<body>
+  <div class="ribbon" aria-hidden="true"></div>
+  <canvas id="sky" aria-hidden="true"></canvas>
+
+  <svg class="bow" viewBox="0 0 260 136" aria-hidden="true">
+    <path d="M118 66 74 128l22-5 12 13 30-64zM142 66l44 62-22-5-12 13-30-64z" fill="#0a3f2c"/>
+    <path d="M130 58C104 8 44-8 22 14S20 92 52 96s60-14 78-38z" fill="#17694b"/>
+    <path d="M130 58c26-50 86-66 108-44s2 78-30 82-60-14-78-38z" fill="#17694b"/>
+    <path d="M126 58C98 34 60 26 46 38s2 36 24 36 40-6 56-16zM134 58c28-24 66-32 80-20s-2 36-24 36-40-6-56-16z" fill="#0a3f2c"/>
+    <path d="M130 58C104 8 44-8 22 14S20 92 52 96s60-14 78-38c26-50 86-66 108-44s2 78-30 82-60-14-78-38z" fill="none" stroke="#f0c35a" stroke-width="3"/>
+    <rect x="110" y="38" width="40" height="42" rx="11" fill="#0d4d36" stroke="#f0c35a" stroke-width="3"/>
+  </svg>
+
+  <main class="tag-shadow">
+    <div class="tag">
+      <p class="from">A gift for you, from</p>
+      <h1>MAD Gadgets</h1>
+
+      <section id="ask">
+        <p class="intro">Paste the link to the post you saw, and unwrap the resources inside.</p>
+        <form id="form" novalidate>
+          <label for="link">Post link</label>
+          <input id="link" type="text" inputmode="url" placeholder="instagram.com/p/…" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" aria-describedby="message">
+          <button class="unlock" id="unlock" type="submit">Unlock</button>
+          <p class="message" id="message" role="alert" hidden></p>
+        </form>
+        <details>
+          <summary>How do I copy the post link?</summary>
+          <p>Open the post on Instagram or Facebook, tap Share, then tap Copy link. Come back here and paste it in the box.</p>
+        </details>
+        <noscript><p class="message">Please turn on JavaScript to unlock resources.</p></noscript>
+      </section>
+
+      <section id="opened" hidden>
+        <h2 id="opened-title" tabindex="-1">It’s all yours. Enjoy!</h2>
+        <p class="count" id="count"></p>
+        <ul class="gifts" id="gifts"></ul>
+        <button class="again" id="again" type="button">Unlock another post</button>
+      </section>
+    </div>
+    <span class="eyelet" aria-hidden="true"></span>
+  </main>
+
+  <footer>Merry Christmas and a Happy New Year</footer>
+
+<script src="config.js"></script>
+<script>
+(function () {
+  "use strict";
+
+  var config = window.UNLOCK_CONFIG || {};
+  var $ = function (id) { return document.getElementById(id); };
+  var form = $("form"), input = $("link"), button = $("unlock"), message = $("message");
+
+  var MESSAGES = {
+    empty: "Paste the link to the post first.",
+    notSocial: "That isn’t an Instagram or Facebook link. Copy the link from the post and try again.",
+    noPost: "That link doesn’t point to a post. Open the post itself, tap Share, then Copy link.",
+    noGifts: "There are no resources for this post. Check that you copied the link from the right MAD Gadgets post.",
+    noGiftsShare: "We couldn’t match this share link. Open the post in your browser, copy the address from the top, and paste that instead.",
+    offline: "We couldn’t reach the gift room. Check your connection and try again.",
+    setup: "This page isn’t finished being set up yet. Please come back soon."
+  };
+
+  /* ---------- Reading the post link ---------- */
+
+  var HOSTS = ["instagram.com", "instagr.am", "facebook.com", "fb.com", "fb.watch"];
+
+  function findSocialUrl(text) {
+    // People sometimes paste a caption along with the link, so check each word.
+    var words = text.trim().split(/\s+/);
+    for (var i = 0; i < words.length; i++) {
+      var word = words[i];
+      if (!/^https?:\/\//i.test(word)) word = "https://" + word;
+      try {
+        var url = new URL(word);
+        var host = url.hostname.toLowerCase();
+        var ok = HOSTS.some(function (h) { return host === h || host.endsWith("." + h); });
+        if (ok) return url;
+      } catch (e) { /* not a link, keep looking */ }
+    }
+    return null;
+  }
+
+  // Keep these rules the same as extract_post_id() in setup.sql.
+  function getPostId(url) {
+    var host = url.hostname.toLowerCase();
+    var path = url.pathname;
+    var match =
+      path.match(/\/(?:posts|videos)\/(?:[^\/]+\/)*([0-9]{5,})\/?$/) ||
+      path.match(/\/share\/(?:(?:p|r|v|reel|reels)\/)?([A-Za-z0-9_-]{5,})/) ||
+      path.match(/\/(?:p|reel|reels|tv|posts|videos|permalink)\/(?!audio\/)([A-Za-z0-9_-]{5,})/) ||
+      url.search.match(/[?&](?:v|story_fbid|fbid)=([A-Za-z0-9_-]{5,})/) ||
+      (/(^|\.)fb\.watch$/.test(host) && path.match(/^\/([A-Za-z0-9_-]{5,})/));
+    return match ? match[1] : null;
+  }
+
+  /* ---------- Asking Supabase for that one post ---------- */
+
+  function isConfigured() {
+    var url = config.supabaseUrl || "", key = config.supabaseKey || "";
+    if (/^sb_secret_/.test(key)) {
+      console.error("config.js contains a SECRET key. Replace it with the publishable key and delete that secret key in Supabase.");
+      return false;
+    }
+    return /^https?:\/\//.test(url) && key && !/^PASTE_/.test(key);
+  }
+
+  async function fetchGifts(postId) {
+    var base = config.supabaseUrl.trim().replace(/\/+$/, "").replace(/\/rest\/v1$/, "");
+    var response = await fetch(base + "/rest/v1/rpc/get_resources", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "apikey": config.supabaseKey.trim() },
+      body: JSON.stringify({ p_post_id: postId })
+    });
+    if (!response.ok) {
+      console.error("Supabase replied with", response.status, await response.text());
+      throw new Error("Lookup failed");
+    }
+    return response.json();
+  }
+
+  /* ---------- Showing things ---------- */
+
+  function showError(text) {
+    message.textContent = text;
+    message.hidden = false;
+    input.setAttribute("aria-invalid", "true");
+  }
+
+  function clearError() {
+    message.hidden = true;
+    message.textContent = "";
+    input.removeAttribute("aria-invalid");
+  }
+
+  var GIFT_ICON =
+    '<svg viewBox="0 0 44 48" aria-hidden="true">' +
+    '<path d="M5 22h34v24H5z" fill="var(--box)"/><path d="M18 22h8v24h-8z" fill="var(--tie)"/>' +
+    '<g class="lid"><path d="M2 14h40v9H2z" fill="var(--box)"/><path d="M18 14h8v9h-8z" fill="var(--tie)"/>' +
+    '<path d="M22 14C12 14 8 3 14 3s8 11 8 11 2-11 8-11 2 11-8 11z" fill="none" stroke="var(--tie)" stroke-width="3"/></g></svg>';
+
+  function giftRow(gift) {
+    var url;
+    try { url = new URL(gift.link); } catch (e) { return null; }
+    if (url.protocol !== "https:" && url.protocol !== "http:") return null;
+
+    var item = document.createElement("li");
+    var link = document.createElement("a");
+    link.href = url.href;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.innerHTML = GIFT_ICON +
+      '<span class="gift-text"><span class="gift-title"></span><span class="gift-site"></span></span>' +
+      '<span class="gift-open">Open</span>';
+    // textContent keeps titles as plain text, never as code
+    link.querySelector(".gift-title").textContent = gift.title;
+    link.querySelector(".gift-site").textContent = url.hostname.replace(/^www\./, "");
+    item.appendChild(link);
+    return item;
+  }
+
+  function showGifts(rows) {
+    $("gifts").replaceChildren.apply($("gifts"), rows);
+    $("count").textContent = rows.length === 1
+      ? "There was 1 resource inside."
+      : "There were " + rows.length + " resources inside.";
+    $("ask").hidden = true;
+    $("opened").hidden = false;
+    document.body.classList.add("is-open");
+    $("opened-title").focus({ preventScroll: true });
+    window.scrollTo(0, 0);
+    celebrate();
+  }
+
+  form.addEventListener("submit", async function (event) {
+    event.preventDefault();
+    if (button.disabled) return;
+    clearError();
+
+    if (!input.value.trim()) { showError(MESSAGES.empty); input.focus(); return; }
+    var url = findSocialUrl(input.value);
+    if (!url) { showError(MESSAGES.notSocial); return; }
+    var postId = getPostId(url);
+    if (!postId) { showError(MESSAGES.noPost); return; }
+    if (!isConfigured()) { showError(MESSAGES.setup); return; }
+
+    button.disabled = true;
+    button.textContent = "Unwrapping…";
+    try {
+      var rows = (await fetchGifts(postId)).map(giftRow).filter(Boolean);
+      if (rows.length) showGifts(rows);
+      else showError(/\/share\//.test(url.pathname) ? MESSAGES.noGiftsShare : MESSAGES.noGifts);
+    } catch (error) {
+      console.error(error);
+      showError(MESSAGES.offline);
+    } finally {
+      button.disabled = false;
+      button.textContent = "Unlock";
+    }
+  });
+
+  input.addEventListener("input", clearError);
+
+  $("again").addEventListener("click", function () {
+    $("opened").hidden = true;
+    $("ask").hidden = false;
+    document.body.classList.remove("is-open");
+    input.value = "";
+    input.focus();
+  });
+
+  /* ---------- Snow, and fireworks when a gift opens ---------- */
+
+  var canvas = $("sky"), ctx = canvas.getContext("2d");
+  var calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var width, height, flakes = [], sparks = [], last = 0;
+
+  function resize() {
+    var ratio = Math.min(window.devicePixelRatio || 1, 2);
+    width = window.innerWidth;
+    height = window.innerHeight;
+    canvas.width = width * ratio;
+    canvas.height = height * ratio;
+    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+  }
+
+  function firework(x, y) {
+    var colors = ["#f0c35a", "#ffffff", "#ffd98a", "#7fd1ab"];
+    for (var i = 0; i < 46; i++) {
+      var angle = (i / 46) * Math.PI * 2, speed = 90 + Math.random() * 190;
+      sparks.push({
+        x: x, y: y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed,
+        life: 1, color: colors[i % colors.length]
+      });
+    }
+  }
+
+  function celebrate() {
+    if (calm) return;
+    firework(width * .5, height * .16);
+    setTimeout(function () { firework(width * .2, height * .3); }, 280);
+    setTimeout(function () { firework(width * .8, height * .26); }, 520);
+  }
+
+  function draw(now) {
+    var dt = Math.min((now - last) / 1000, .05);
+    last = now;
+    ctx.clearRect(0, 0, width, height);
+
+    ctx.fillStyle = "#fff";
+    flakes.forEach(function (f) {
+      f.y += f.speed * dt;
+      f.x += Math.sin(now / 1400 + f.phase) * 12 * dt;
+      if (f.y > height + 5) { f.y = -5; f.x = Math.random() * width; }
+      ctx.globalAlpha = f.alpha;
+      ctx.beginPath();
+      ctx.arc(f.x, f.y, f.size, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    sparks = sparks.filter(function (s) { return s.life > 0; });
+    ctx.lineWidth = 2.5;
+    ctx.lineCap = "round";
+    sparks.forEach(function (s) {
+      s.vy += 130 * dt;
+      s.vx *= 1 - 1.2 * dt;
+      s.x += s.vx * dt;
+      s.y += s.vy * dt;
+      s.life -= dt / 1.3;
+      ctx.globalAlpha = Math.max(s.life, 0);
+      ctx.strokeStyle = s.color;
+      ctx.beginPath();
+      ctx.moveTo(s.x, s.y);
+      ctx.lineTo(s.x - s.vx * .06, s.y - s.vy * .06);
+      ctx.stroke();
+    });
+    ctx.globalAlpha = 1;
+    requestAnimationFrame(draw);
+  }
+
+  if (!calm) {
+    resize();
+    window.addEventListener("resize", resize);
+    for (var i = 0; i < 38; i++) {
+      flakes.push({
+        x: Math.random() * width, y: Math.random() * height,
+        size: 1 + Math.random() * 2, speed: 18 + Math.random() * 32,
+        alpha: .35 + Math.random() * .5, phase: Math.random() * 6
+      });
+    }
+    requestAnimationFrame(draw);
+  }
+})();
+</script>
+</body>
+</html>
